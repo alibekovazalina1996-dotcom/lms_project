@@ -36,3 +36,10 @@
 
 \- `http://127.0.0.1:8000/api/lessons/`
 
+## API Endpoints
+
+- `GET/POST /api/courses/` — список и создание курсов
+- `GET/PUT/PATCH/DELETE /api/courses/{id}/` — детали, обновление и удаление курса
+- `GET/POST /api/lessons/` — список и создание уроков
+- `GET/PUT/PATCH/DELETE /api/lessons/{id}/` — детали, обновление и удаление урока
+

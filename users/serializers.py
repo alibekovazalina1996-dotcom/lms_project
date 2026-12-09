@@ -14,3 +14,10 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = '__all__'
+
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    """Для просмотра чужого профиля: без пароля, фамилии, платежей"""
+    class Meta:
+        model = User
+        fields = ['id', 'email', 'phone', 'city', 'avatar']

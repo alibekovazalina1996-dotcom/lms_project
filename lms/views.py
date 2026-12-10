@@ -3,7 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Course, Lesson
 from .serializers import CourseSerializer, LessonSerializer
-from users.permissions import IsModerator, IsNotModerator, IsModeratorOrOwner
+from users.permissions import IsModerator, IsOwner
 
 
 class CourseViewSet(viewsets.ModelViewSet):
@@ -12,37 +12,12 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action == 'create':
-            return [IsAuthenticated(), IsNotModerator()]
-        if self.action in ['update', 'partial_update', 'retrieve']:
-            return [IsAuthenticated(), IsModeratorOrOwner()]
-        if self.action == 'destroy':
-            return [IsAuthenticated(), IsModeratorOrOwner()]
-        return [IsAuthenticated()]
-
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user)
-
-
-from rest_framework import viewsets, generics
-from rest_framework.permissions import IsAuthenticated
-
-from .models import Course, Lesson
-from .serializers import CourseSerializer, LessonSerializer
-from users.permissions import IsModerator, IsNotModerator, IsModeratorOrOwner
-
-
-class CourseViewSet(viewsets.ModelViewSet):
-    queryset = Course.objects.all()
-    serializer_class = CourseSerializer
-
-    def get_permissions(self):
-        if self.action == 'create':
-            return [IsAuthenticated(), IsNotModerator()]
-        if self.action in ['update', 'partial_update', 'retrieve']:
-            return [IsAuthenticated(), IsModeratorOrOwner()]
-        if self.action == 'destroy':
-            return [IsAuthenticated(), IsModeratorOrOwner()]
-        return [IsAuthenticated()]
+            permission_classes = [IsAuthenticated, ~IsModerator]
+        elif self.action in ['update', 'partial_update', 'retrieve', 'destroy']:
+            permission_classes = [IsAuthenticated, IsModerator | IsOwner]
+        else:
+            permission_classes = [IsAuthenticated]
+        return [permission() for permission in permission_classes]
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -54,8 +29,10 @@ class LessonListCreateView(generics.ListCreateAPIView):
 
     def get_permissions(self):
         if self.request.method == 'POST':
-            return [IsAuthenticated(), IsNotModerator()]
-        return [IsAuthenticated()]
+            permission_classes = [IsAuthenticated, ~IsModerator]
+        else:
+            permission_classes = [IsAuthenticated]
+        return [permission() for permission in permission_classes]
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -67,5 +44,7 @@ class LessonRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_permissions(self):
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
-            return [IsAuthenticated(), IsModeratorOrOwner()]
-        return [IsAuthenticated()]
+            permission_classes = [IsAuthenticated, IsModerator | IsOwner]
+        else:
+            permission_classes = [IsAuthenticated]
+        return [permission() for permission in permission_classes]
